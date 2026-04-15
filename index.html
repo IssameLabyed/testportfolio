@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ISSAME LABYED — Portfolio</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Fira+Code:wght@300;400;500&family=Inter:wght@300;400;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --g1: #00ff88; --g2: #1e7a4f; --g3: #4CAF82; --g4: #0d2818;
+    --bg: #060e08; --bg2: #0a160c; --bg3: #0f2015;
+    --text: #c0ffd8; --muted: #5a9070; --white: #eaffef;
+    --red: #ff4466; --yellow: #ffdd44; --blue: #44aaff;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{background:var(--bg);color:var(--text);font-family:'Fira Code',monospace;overflow-x:hidden;}
+
+  /* ── SCANLINES ── */
+  body::before{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.15) 2px,rgba(0,0,0,.15) 4px);pointer-events:none;z-index:9999;}
+
+  /* ── BOOT SCREEN ── */
+  #boot{position:fixed;inset:0;background:#000;z-index:9990;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:10vw;font-family:'Fira Code',monospace;font-size:clamp(11px,1.4vw,15px);}
+  #boot-text{color:#00ff88;white-space:pre-wrap;line-height:1.8;}
+  #boot-cursor{display:inline-block;width:10px;height:1.2em;background:#00ff88;vertical-align:text-bottom;animation:blink .7s step-end infinite;}
+  @keyframes blink{50%{opacity:0;}}
+  #boot.fade-out{animation:fadeOut .8s forwards;}
+  @keyframes fadeOut{to{opacity:0;pointer-events:none;}}
+
+  /* ── PARTICLES ── */
+  #particles{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;}
+  .particle{position:absolute;width:2px;height:2px;background:var(--g3);border-radius:50%;animation:float linear infinite;opacity:.4;}
+  @keyframes float{from{transform:translateY(100vh) translateX(0);opacity:.4;}to{transform:translateY(-10vh) translateX(var(--dx));opacity:0;}}
+
+  /* ── NAV ── */
+  nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:14px 40px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(0,255,136,.12);background:rgba(6,14,8,.85);backdrop-filter:blur(12px);}
+  .nav-logo{font-family:'Orbitron',sans-serif;font-size:14px;font-weight:900;color:var(--g1);letter-spacing:3px;text-transform:uppercase;}
+  .nav-logo span{color:var(--muted);}
+  .nav-links{display:flex;gap:30px;}
+  .nav-links a{text-decoration:none;color:var(--muted);font-size:11px;letter-spacing:2px;text-transform:uppercase;transition:.3s;position:relative;}
+  .nav-links a::before{content:'> ';opacity:0;transition:.3s;}
+  .nav-links a:hover{color:var(--g1);}
+  .nav-links a:hover::before{opacity:1;}
+  .nav-links a.active{color:var(--g1);}
+  .nav-links a.active::before{opacity:1;}
+  #pong-hint{font-size:10px;color:var(--muted);letter-spacing:1px;cursor:pointer;transition:.3s;border:1px solid rgba(0,255,136,.2);padding:4px 10px;border-radius:3px;}
+  #pong-hint:hover{color:var(--g1);border-color:var(--g1);}
+
+  /* ── SECTIONS ── */
+  section{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:100px 10vw 60px;position:relative;z-index:1;}
+  .section-tag{font-size:10px;color:var(--g2);letter-spacing:4px;text-transform:uppercase;margin-bottom:10px;}
+  .section-title{font-family:'Orbitron',sans-serif;font-size:clamp(24px,4vw,48px);font-weight:900;color:var(--white);text-transform:uppercase;margin-bottom:40px;position:relative;display:inline-block;}
+  .section-title::after{content:'';position:absolute;bottom:-10px;left:0;height:3px;width:60px;background:linear-gradient(90deg,var(--g1),transparent);}
+
+  /* ── HERO ── */
+  #hero{min-height:100vh;justify-content:center;}
+  .hero-pre{font-size:12px;color:var(--g2);letter-spacing:6px;margin-bottom:20px;opacity:0;animation:fadeUp .6s .5s forwards;}
+  .hero-name{font-family:'Orbitron',sans-serif;font-size:clamp(36px,8vw,90px);font-weight:900;line-height:1;color:var(--white);position:relative;display:inline-block;}
+  .hero-name .glitch{position:relative;display:inline-block;}
+  .hero-name .glitch::before,.hero-name .glitch::after{content:attr(data-text);position:absolute;top:0;left:0;width:100%;overflow:hidden;}
+  .hero-name .glitch::before{color:var(--red);clip-path:polygon(0 30%,100% 30%,100% 50%,0 50%);animation:glitch1 4s infinite;}
+  .hero-name .glitch::after{color:var(--blue);clip-path:polygon(0 60%,100% 60%,100% 80%,0 80%);animation:glitch2 4s infinite 1s;}
+  @keyframes glitch1{0%,90%{transform:translate(0);}92%{transform:translate(-3px,1px);}94%{transform:translate(3px,-1px);}96%{transform:translate(0);}98%{transform:translate(-2px,0);}100%{transform:translate(0);}}
+  @keyframes glitch2{0%,88%{transform:translate(0);}90%{transform:translate(3px,1px);}92%{transform:translate(-3px,-1px);}94%{transform:translate(0);}}
+  .hero-role{font-size:clamp(14px,2vw,20px);color:var(--g3);margin-top:16px;letter-spacing:3px;opacity:0;animation:fadeUp .6s 1s forwards;}
+  .hero-typing{margin-top:30px;font-size:13px;color:var(--muted);height:22px;opacity:0;animation:fadeUp .6s 1.4s forwards;}
+  .typing-cursor{display:inline-block;animation:blink .7s step-end infinite;}
+  .hero-cta{margin-top:50px;display:flex;gap:20px;flex-wrap:wrap;opacity:0;animation:fadeUp .6s 1.8s forwards;}
+  .btn{padding:12px 28px;border:1px solid var(--g1);color:var(--g1);text-decoration:none;font-family:'Fira Code',monospace;font-size:12px;letter-spacing:2px;text-transform:uppercase;transition:.3s;position:relative;overflow:hidden;cursor:pointer;background:transparent;}
+  .btn::before{content:'';position:absolute;inset:0;background:var(--g1);transform:translateX(-100%);transition:.3s;z-index:-1;}
+  .btn:hover{color:#000;}.btn:hover::before{transform:translateX(0);}
+  .btn-ghost{border-color:var(--muted);color:var(--muted);}
+  .btn-ghost::before{background:var(--muted);}
+  .btn-ghost:hover{color:#000;}
+  .hero-scroll{position:absolute;bottom:30px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--muted);font-size:10px;letter-spacing:2px;animation:bounce 2s infinite;}
+  @keyframes bounce{0%,100%{transform:translateX(-50%) translateY(0);}50%{transform:translateX(-50%) translateY(6px);}}
+  .scroll-arrow{width:20px;height:20px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+
+  /* ── ABOUT ── */
+  #about .about-grid{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start;}
+  .player-card{background:var(--bg2);border:1px solid rgba(0,255,136,.2);padding:30px;position:relative;}
+  .player-card::before{content:'PLAYER_01';position:absolute;top:-1px;left:20px;background:var(--bg);color:var(--g2);font-size:9px;letter-spacing:3px;padding:0 8px;}
+  .player-avatar{width:80px;height:80px;border:2px solid var(--g1);display:flex;align-items:center;justify-content:center;font-family:'Orbitron',sans-serif;font-size:24px;font-weight:900;color:var(--g1);margin-bottom:20px;position:relative;}
+  .player-avatar::after{content:'';position:absolute;inset:-6px;border:1px solid rgba(0,255,136,.2);animation:rotate 8s linear infinite;}
+  @keyframes rotate{to{transform:rotate(360deg);}}
+  .player-name{font-family:'Orbitron',sans-serif;font-size:18px;font-weight:700;color:var(--white);}
+  .player-class{font-size:11px;color:var(--g3);letter-spacing:3px;margin-top:4px;margin-bottom:20px;}
+  .stat-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(0,255,136,.08);}
+  .stat-label{font-size:10px;color:var(--muted);letter-spacing:2px;}
+  .stat-val{font-size:11px;color:var(--g1);}
+  .about-bio{font-family:'Inter',sans-serif;font-size:15px;line-height:1.9;color:var(--text);}
+  .about-bio p{margin-bottom:16px;}
+  .about-bio .highlight{color:var(--g1);}
+  .terminal-box{margin-top:24px;background:#000;border:1px solid rgba(0,255,136,.2);padding:16px 20px;}
+  .terminal-box .t-line{font-size:12px;line-height:2;color:var(--muted);}
+  .terminal-box .t-line span{color:var(--g1);}
+  .terminal-box .t-line .t-cmd{color:var(--g3);}
+
+  /* ── SKILLS ── */
+  #skills .skills-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:30px;}
+  .skill-cat{background:var(--bg2);border:1px solid rgba(0,255,136,.15);padding:24px;}
+  .skill-cat-title{font-family:'Orbitron',sans-serif;font-size:10px;letter-spacing:3px;color:var(--g3);margin-bottom:20px;display:flex;align-items:center;gap:10px;}
+  .skill-cat-title::after{content:'';flex:1;height:1px;background:rgba(0,255,136,.15);}
+  .skill-item{margin-bottom:16px;}
+  .skill-name{display:flex;justify-content:space-between;font-size:11px;color:var(--text);margin-bottom:6px;letter-spacing:1px;}
+  .skill-pct{color:var(--g1);}
+  .skill-bar{height:4px;background:rgba(0,255,136,.1);overflow:hidden;}
+  .skill-fill{height:100%;background:linear-gradient(90deg,var(--g2),var(--g1));width:0;transition:width 1.2s ease;}
+
+  /* ── EXPERIENCE ── */
+  #experience .timeline{position:relative;padding-left:30px;}
+  #experience .timeline::before{content:'';position:absolute;left:0;top:0;bottom:0;width:1px;background:linear-gradient(to bottom,var(--g1),transparent);}
+  .timeline-item{position:relative;margin-bottom:40px;}
+  .timeline-dot{position:absolute;left:-34px;top:4px;width:10px;height:10px;border:2px solid var(--g1);background:var(--bg);transform:rotate(45deg);}
+  .timeline-dot.active{background:var(--g1);}
+  .tl-date{font-size:10px;color:var(--g2);letter-spacing:3px;margin-bottom:6px;}
+  .tl-title{font-family:'Orbitron',sans-serif;font-size:15px;font-weight:700;color:var(--white);margin-bottom:4px;}
+  .tl-company{font-size:12px;color:var(--g3);margin-bottom:12px;}
+  .tl-bullets{list-style:none;}
+  .tl-bullets li{font-size:12px;color:var(--muted);line-height:1.8;padding-left:16px;position:relative;}
+  .tl-bullets li::before{content:'>';position:absolute;left:0;color:var(--g1);}
+
+  /* ── PROJECTS ── */
+  #projects .proj-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:24px;}
+  .proj-card{background:var(--bg2);border:1px solid rgba(0,255,136,.15);padding:28px;position:relative;cursor:pointer;transition:.3s;overflow:hidden;}
+  .proj-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(0,255,136,.05),transparent);opacity:0;transition:.3s;}
+  .proj-card:hover{border-color:var(--g1);transform:translateY(-4px);}
+  .proj-card:hover::before{opacity:1;}
+  .proj-badge{position:absolute;top:16px;right:16px;font-size:9px;letter-spacing:2px;padding:3px 8px;border:1px solid;text-transform:uppercase;}
+  .badge-completed{color:var(--g1);border-color:var(--g1);}
+  .badge-42{color:var(--blue);border-color:var(--blue);}
+  .proj-icon{font-size:28px;margin-bottom:16px;}
+  .proj-title{font-family:'Orbitron',sans-serif;font-size:16px;font-weight:700;color:var(--white);margin-bottom:8px;}
+  .proj-stack{font-size:10px;color:var(--g2);letter-spacing:2px;margin-bottom:14px;}
+  .proj-desc{font-family:'Inter',sans-serif;font-size:13px;color:var(--muted);line-height:1.7;}
+  .proj-links{margin-top:20px;display:flex;gap:12px;}
+  .proj-link{font-size:10px;color:var(--g3);text-decoration:none;letter-spacing:2px;border-bottom:1px solid rgba(0,255,136,.3);padding-bottom:2px;transition:.3s;}
+  .proj-link:hover{color:var(--g1);border-color:var(--g1);}
+
+  /* ── CONTACT ── */
+  #contact{min-height:60vh;}
+  .contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;}
+  .contact-text{font-family:'Inter',sans-serif;font-size:16px;line-height:1.8;color:var(--muted);}
+  .contact-links{display:flex;flex-direction:column;gap:16px;}
+  .contact-link{display:flex;align-items:center;gap:16px;text-decoration:none;color:var(--text);padding:14px 20px;border:1px solid rgba(0,255,136,.15);transition:.3s;font-size:13px;letter-spacing:1px;}
+  .contact-link:hover{border-color:var(--g1);color:var(--g1);transform:translateX(6px);}
+  .contact-link .cl-icon{font-size:18px;width:30px;text-align:center;}
+  .contact-link .cl-label{font-size:10px;color:var(--muted);letter-spacing:2px;display:block;}
+
+  /* ── ACHIEVEMENTS ── */
+  #achievement-popup{position:fixed;bottom:30px;right:30px;z-index:500;display:flex;flex-direction:column;gap:10px;pointer-events:none;}
+  .achievement{background:var(--bg3);border:1px solid var(--g1);padding:14px 20px;display:flex;align-items:center;gap:14px;animation:slideIn .4s ease,slideOut .4s ease 3.6s forwards;min-width:280px;}
+  @keyframes slideIn{from{transform:translateX(120%);opacity:0;}to{transform:translateX(0);opacity:1;}}
+  @keyframes slideOut{to{transform:translateX(120%);opacity:0;}}
+  .ach-icon{font-size:22px;}
+  .ach-title{font-size:9px;color:var(--g2);letter-spacing:3px;text-transform:uppercase;}
+  .ach-name{font-size:12px;color:var(--g1);font-family:'Orbitron',sans-serif;margin-top:3px;}
+
+  /* ── PONG MODAL ── */
+  #pong-modal{display:none;position:fixed;inset:0;z-index:2000;background:rgba(0,0,0,.95);align-items:center;justify-content:center;flex-direction:column;}
+  #pong-modal.show{display:flex;}
+  #pong-header{font-family:'Orbitron',sans-serif;font-size:14px;color:var(--g1);letter-spacing:4px;margin-bottom:20px;}
+  #pong-score{font-family:'Orbitron',sans-serif;font-size:20px;color:var(--white);margin-bottom:16px;letter-spacing:8px;}
+  #pong-canvas{border:2px solid var(--g1);display:block;}
+  #pong-controls{margin-top:16px;font-size:11px;color:var(--muted);letter-spacing:2px;}
+  #pong-close{margin-top:20px;font-size:11px;color:var(--muted);cursor:pointer;letter-spacing:3px;border:1px solid rgba(100,100,100,.3);padding:8px 20px;transition:.3s;}
+  #pong-close:hover{color:var(--g1);border-color:var(--g1);}
+
+  /* ── FOOTER ── */
+  footer{padding:30px 10vw;border-top:1px solid rgba(0,255,136,.1);display:flex;justify-content:space-between;align-items:center;font-size:10px;color:var(--muted);letter-spacing:2px;z-index:1;position:relative;}
+
+  /* ── UTILS ── */
+  .fade-in{opacity:0;transform:translateY(30px);transition:opacity .7s ease,transform .7s ease;}
+  .fade-in.visible{opacity:1;transform:none;}
+  @media(max-width:768px){
+    nav{padding:12px 20px;}.nav-links{gap:16px;}.nav-links a{font-size:9px;}
+    section{padding:80px 6vw 40px;}
+    #about .about-grid,.contact-grid{grid-template-columns:1fr;}
+    .hero-name{font-size:clamp(32px,12vw,70px);}
+    #pong-hint{display:none;}
+  }
+</style>
+</head>
+<body>
+
+<!-- BOOT SCREEN -->
+<div id="boot">
+  <div id="boot-text"></div><span id="boot-cursor"></span>
+</div>
+
+<!-- PARTICLES -->
+<div id="particles"></div>
+
+<!-- ACHIEVEMENT POPUP CONTAINER -->
+<div id="achievement-popup"></div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <div class="nav-logo">IL<span>_DEV</span></div>
+  <div class="nav-links">
+    <a href="#hero">Home</a>
+    <a href="#about">About</a>
+    <a href="#skills">Skills</a>
+    <a href="#experience">XP</a>
+    <a href="#projects">Projects</a>
+    <a href="#contact">Contact</a>
+  </div>
+  <div id="pong-hint" onclick="openPong()">[ PLAY PONG ]</div>
+</nav>
+
+<!-- ── HERO ── -->
+<section id="hero">
+  <div class="hero-pre">// WELCOME TO MY PORTFOLIO</div>
+  <div class="hero-name">
+    <span class="glitch" data-text="ISSAME">ISSAME</span><br>
+    <span class="glitch" data-text="LABYED">LABYED</span>
+  </div>
+  <div class="hero-role">Full-Stack Developer</div>
+  <div class="hero-typing"><span id="typing-text"></span><span class="typing-cursor">_</span></div>
+  <div class="hero-cta">
+    <a href="#projects" class="btn">View Projects</a>
+    <a href="https://www.linkedin.com/in/issame-labyed-307808221/" target="_blank" class="btn btn-ghost">LinkedIn</a>
+    <a href="Issame_Labyed_CV.pdf" target="_blank" class="btn btn-ghost">Download CV</a>
+  </div>
+  <div class="hero-scroll"><div class="scroll-arrow"></div>SCROLL</div>
+</section>
+
+<!-- ── ABOUT ── -->
+<section id="about">
+  <div class="section-tag">// PLAYER INFO</div>
+  <h2 class="section-title fade-in">About Me</h2>
+  <div class="about-grid fade-in">
+    <div class="player-card">
+      <div class="player-avatar">IL</div>
+      <div class="player-name">ISSAME LABYED</div>
+      <div class="player-class">FULL-STACK DEVELOPER</div>
+      <div class="stat-row"><span class="stat-label">CLASS</span><span class="stat-val">Software Engineer</span></div>
+      <div class="stat-row"><span class="stat-label">SCHOOL</span><span class="stat-val">1337 / 42 Network</span></div>
+      <div class="stat-row"><span class="stat-label">LOCATION</span><span class="stat-val">Morocco</span></div>
+      <div class="stat-row"><span class="stat-label">STATUS</span><span class="stat-val" style="color:var(--g1)">● AVAILABLE</span></div>
+      <div class="stat-row"><span class="stat-label">XP</span><span class="stat-val">4+ Years</span></div>
+      <div class="stat-row"><span class="stat-label">LANG</span><span class="stat-val">AR · EN · FR</span></div>
+    </div>
+    <div>
+      <div class="about-bio">
+        <p>I'm a <span class="highlight">motivated Full-Stack Developer</span> currently pursuing a Digital Technology Architecture degree at <span class="highlight">1337 Coding School</span> (part of the 42 Network).</p>
+        <p>I love building things — from low-level socket programming in <span class="highlight">C++</span> to real-time multiplayer web apps with <span class="highlight">TypeScript & Node.js</span>. I also work with Docker, NGINX, and enjoy setting up clean DevOps pipelines.</p>
+        <p>When I'm not coding, I'm probably optimising algorithms or figuring out why a Docker container isn't talking to another.</p>
+      </div>
+      <div class="terminal-box">
+        <div class="t-line"><span>$</span> <span class="t-cmd">whoami</span></div>
+        <div class="t-line"><span>→ issame.labyed@1337</span></div>
+        <div class="t-line"><span>$</span> <span class="t-cmd">cat interests.txt</span></div>
+        <div class="t-line"><span>→ Web Dev · Systems · DevOps · Algorithms</span></div>
+        <div class="t-line"><span>$</span> <span class="t-cmd">echo $OPEN_TO_WORK</span></div>
+        <div class="t-line"><span style="color:var(--g1)">→ true ✓</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── SKILLS ── -->
+<section id="skills">
+  <div class="section-tag">// SKILL TREE</div>
+  <h2 class="section-title fade-in">Technical Skills</h2>
+  <div class="skills-grid fade-in">
+    <div class="skill-cat">
+      <div class="skill-cat-title">Frontend</div>
+      <div class="skill-item"><div class="skill-name"><span>TypeScript / JavaScript</span><span class="skill-pct">90%</span></div><div class="skill-bar"><div class="skill-fill" data-w="90"></div></div></div>
+      <div class="skill-item"><div class="skill-name"><span>HTML / CSS / Tailwind</span><span class="skill-pct">92%</span></div><div class="skill-bar"><div class="skill-fill" data-w="92"></div></div></div>
+      <div class="skill-item"><div class="skill-name"><span>Figma</span><span class="skill-pct">75%</span></div><div class="skill-bar"><div class="skill-fill" data-w="75"></div></div></div>
+      <div class="skill-item"><div class="skill-name"><span>Selenium / Puppeteer</span><span class="skill-pct">78%</span></div><div class="skill-bar"><div class="skill-fill" data-w="78"></div></div></div>
+    </div>
+    <div class="skill-cat">
+      <div class="skill-cat-title">Backend</div>
+      <div class="skill-item"><div class="skill-name"><span>Node.js / Fastify</span><span class="skill-pct">82%</span></div><div class="skill-bar"><div class="skill-fill" data-w="82"></div></div></div>
+      <div class="skill-item"><div class="skill-name"><span>PHP / MySQL</span><span class="skill-pct">74%</span></div><div class="skill-bar"><div class="skill-fill" data-w="74"></div></div></div>
+      <div class="skill-item"><div class="skill-name"><span>REST API / WebSockets</span><span class="skill-pct">85%</span></div><div class="skill-bar"><div class="skill-fill" data-w="85"></div></div></div>
+    </div>
+    <div class="skill-cat">
+      <div class="skill-cat-title">DevOps & Systems</div>
+      <div class="skill-item"><div class="skill-name"><span>Docker / NGINX</span><span class="skill-pct">84%</span></div><div class="skill-bar"><div class="skill-fill" data-w="84"></div></div></div>
+      <div class="skill-item"><div class="skill-name"><span>Git</span><span class="skill-pct">88%</span></div><div class="skill-bar"><div class="skill-fill" data-w="88"></div></div></div>
+      <div class="skill-item"><div class="skill-name"><span>C / C++ / C#</span><span class="skill-pct">80%</span></div><div class="skill-bar"><div class="skill-fill" data-w="80"></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ── EXPERIENCE ── -->
+<section id="experience">
+  <div class="section-tag">// QUEST LOG</div>
+  <h2 class="section-title fade-in">Experience</h2>
+  <div class="timeline fade-in">
+    <div class="timeline-item">
+      <div class="timeline-dot active"></div>
+      <div class="tl-date">OCT 2025 — APR 2026</div>
+      <div class="tl-title">Web & Software Developer</div>
+      <div class="tl-company">Cobou Agency</div>
+      <ul class="tl-bullets">
+        <li>Contributed to algorithm design and problem-solving for core product features.</li>
+        <li>Developed and maintained frontend interfaces using modern web technologies.</li>
+        <li>Collaborated cross-functionally to deliver features on schedule.</li>
+      </ul>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="tl-date">JUN 2023 — AUG 2024</div>
+      <div class="tl-title">Front-End Developer (Freelance)</div>
+      <div class="tl-company">Fiverr · Remote</div>
+      <ul class="tl-bullets">
+        <li>Delivered custom web interfaces for international clients using HTML, CSS, TypeScript & Tailwind.</li>
+        <li>Built responsive, cross-browser-compatible UIs with third-party REST API integrations.</li>
+        <li>Maintained high client satisfaction through clear communication and on-time delivery.</li>
+      </ul>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="tl-date">MAY 2021 — JUL 2021</div>
+      <div class="tl-title">Front-End Developer (Internship)</div>
+      <div class="tl-company">LC Marketing · Rabat, Morocco</div>
+      <ul class="tl-bullets">
+        <li>Designed and developed web pages and landing pages for marketing campaigns.</li>
+        <li>Translated Figma mockups into pixel-perfect HTML/CSS.</li>
+      </ul>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="tl-date">SEP 2022 — PRESENT</div>
+      <div class="tl-title">Student — Digital Technology Architecture</div>
+      <div class="tl-company">1337 Coding School (UM6P · 42 Network)</div>
+      <ul class="tl-bullets">
+        <li>Project-based peer learning at one of Africa's top coding schools.</li>
+        <li>Completed projects in C, C++, Docker, web development, and network programming.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ── PROJECTS ── -->
+<section id="projects">
+  <div class="section-tag">// ACHIEVEMENTS UNLOCKED</div>
+  <h2 class="section-title fade-in">Projects</h2>
+  <div class="proj-grid fade-in">
+
+    <div class="proj-card">
+      <div class="proj-badge badge-42">42 Project</div>
+      <div class="proj-icon">🏓</div>
+      <div class="proj-title">Transcendence</div>
+      <div class="proj-stack">TypeScript · Tailwind · Node.js · Fastify · Docker</div>
+      <div class="proj-desc">Real-time multiplayer Pong platform with AI opponents, live chat, and tournament matchmaking. JWT auth, server-side game logic, REST + CLI API integration.</div>
+      <div class="proj-links">
+        <a href="https://github.com/IssameLabyed" target="_blank" class="proj-link">GitHub →</a>
+      </div>
+    </div>
+
+    <div class="proj-card">
+      <div class="proj-badge badge-42">42 Project</div>
+      <div class="proj-icon">🐳</div>
+      <div class="proj-title">Inception</div>
+      <div class="proj-stack">Docker · NGINX (TLS) · PHP-FPM · WordPress · MariaDB</div>
+      <div class="proj-desc">Multi-service Docker infrastructure with NGINX as the sole TLS entry point. Dedicated bridge network, persistent volumes, and environment-variable-based configuration.</div>
+      <div class="proj-links">
+        <a href="https://github.com/IssameLabyed/inception" target="_blank" class="proj-link">GitHub →</a>
+      </div>
+    </div>
+
+    <div class="proj-card">
+      <div class="proj-badge badge-42">42 Project</div>
+      <div class="proj-icon">💬</div>
+      <div class="proj-title">IRC Client</div>
+      <div class="proj-stack">C++98 · POSIX Sockets · OOP</div>
+      <div class="proj-desc">Command-line IRC client built with low-level socket programming. Implements core IRC protocol features: connection handling, message parsing, and real-time command processing.</div>
+      <div class="proj-links">
+        <a href="https://github.com/IssameLabyed/IRC" target="_blank" class="proj-link">GitHub →</a>
+      </div>
+    </div>
+
+    <div class="proj-card">
+      <div class="proj-badge badge-completed">Completed</div>
+      <div class="proj-icon">🎮</div>
+      <div class="proj-title">So Long</div>
+      <div class="proj-stack">C · MiniLibX · 2D Graphics</div>
+      <div class="proj-desc">A small 2D game built in C using the MiniLibX graphics library. Implements tile-based map rendering, player movement, collectibles, and win/loss conditions.</div>
+      <div class="proj-links">
+        <a href="https://github.com/IssameLabyed/so_long" target="_blank" class="proj-link">GitHub →</a>
+      </div>
+    </div>
+
+    <div class="proj-card">
+      <div class="proj-badge badge-completed">Live</div>
+      <div class="proj-icon">🌐</div>
+      <div class="proj-title">Portfolio</div>
+      <div class="proj-stack">TypeScript · Vite · Tailwind CSS</div>
+      <div class="proj-desc">Personal portfolio site built with TypeScript and Vite, showcasing projects and skills with a clean, modern design.</div>
+      <div class="proj-links">
+        <a href="https://issamelabyed.github.io/Portfolio/" target="_blank" class="proj-link">Live →</a>
+        <a href="https://github.com/IssameLabyed/Portfolio" target="_blank" class="proj-link">GitHub →</a>
+      </div>
+    </div>
+
+    <div class="proj-card">
+      <div class="proj-badge badge-completed">Fun</div>
+      <div class="proj-icon">📱</div>
+      <div class="proj-title">Phone QR Code</div>
+      <div class="proj-stack">HTML · CSS · JavaScript</div>
+      <div class="proj-desc">A clean, minimalist QR code generator for phone numbers — instant sharing with a single scan.</div>
+      <div class="proj-links">
+        <a href="https://github.com/IssameLabyed/phoneQrCode" target="_blank" class="proj-link">GitHub →</a>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ── CONTACT ── -->
+<section id="contact">
+  <div class="section-tag">// SEND MESSAGE</div>
+  <h2 class="section-title fade-in">Get In Touch</h2>
+  <div class="contact-grid fade-in">
+    <div class="contact-text">
+      <p style="margin-bottom:20px;">I'm open to new opportunities, collaborations, or just a good tech conversation. Feel free to reach out through any channel.</p>
+      <p style="color:var(--g3);font-size:13px;">Response time: usually within 24h ⚡</p>
+    </div>
+    <div class="contact-links">
+      <a href="mailto:lbydissam@gmail.com" class="contact-link">
+        <span class="cl-icon">✉</span>
+        <span><span class="cl-label">EMAIL</span>lbydissam@gmail.com</span>
+      </a>
+      <a href="https://www.linkedin.com/in/issame-labyed-307808221/" target="_blank" class="contact-link">
+        <span class="cl-icon">in</span>
+        <span><span class="cl-label">LINKEDIN</span>Issame Labyed</span>
+      </a>
+      <a href="https://github.com/IssameLabyed" target="_blank" class="contact-link">
+        <span class="cl-icon">⌥</span>
+        <span><span class="cl-label">GITHUB</span>IssameLabyed</span>
+      </a>
+      <a href="https://issamelabyed.github.io/Portfolio/" target="_blank" class="contact-link">
+        <span class="cl-icon">◈</span>
+        <span><span class="cl-label">PORTFOLIO</span>issamelabyed.github.io/Portfolio</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div>ISSAME LABYED · FULL-STACK DEVELOPER</div>
+  <div style="color:var(--g2);">BUILT WITH ❤ + CODE</div>
+  <div onclick="openPong()" style="cursor:pointer;color:var(--g2);transition:.3s;" onmouseover="this.style.color='#00ff88'" onmouseout="this.style.color='#1e7a4f'">[P] PLAY PONG</div>
+</footer>
+
+<!-- PONG MODAL -->
+<div id="pong-modal">
+  <div id="pong-header">// MINI PONG — EASTER EGG UNLOCKED 🎮</div>
+  <div id="pong-score"><span id="p-score">0</span> : <span id="ai-score">0</span></div>
+  <canvas id="pong-canvas" width="600" height="360"></canvas>
+  <div id="pong-controls">W / S — Move Paddle &nbsp;|&nbsp; First to 7 wins</div>
+  <div id="pong-close" onclick="closePong()">[ ESC / CLOSE ]</div>
+</div>
+
+<script>
+// ── BOOT SEQUENCE ──────────────────────────────────────────────────────────
+const bootLines = [
+  "BIOS v2.0.26 ... OK",
+  "Initialising kernel modules ...",
+  "Loading portfolio.exe ...",
+  "Mounting skills/frontend .............. [OK]",
+  "Mounting skills/backend ............... [OK]",
+  "Mounting skills/devops ................ [OK]",
+  "Connecting to github.com/IssameLabyed .. [OK]",
+  "Rendering UI ...",
+  "",
+  "Welcome, Visitor.",
+  "ISSAME LABYED — Full-Stack Developer",
+  "",
+  "[ PRESS ANY KEY OR WAIT ]"
+];
+
+const bootEl = document.getElementById('boot-text');
+const bootDiv = document.getElementById('boot');
+let bi = 0, ci = 0, booting = true;
+
+function typeBoot() {
+  if (!booting) return;
+  if (bi < bootLines.length) {
+    if (ci < bootLines[bi].length) {
+      bootEl.textContent += bootLines[bi][ci++];
+      setTimeout(typeBoot, ci === 1 ? 20 : 12);
+    } else {
+      bootEl.textContent += '\n';
+      bi++; ci = 0;
+      setTimeout(typeBoot, bi === bootLines.length - 1 ? 400 : 80);
+    }
+  } else {
+    setTimeout(endBoot, 1200);
+  }
+}
+
+function endBoot() {
+  if (!booting) return;
+  booting = false;
+  bootDiv.classList.add('fade-out');
+  setTimeout(() => { bootDiv.style.display = 'none'; initPage(); }, 800);
+}
+
+document.addEventListener('keydown', () => { if (booting) endBoot(); }, { once: true });
+document.addEventListener('click', () => { if (booting) endBoot(); }, { once: true });
+typeBoot();
+
+// ── PARTICLES ─────────────────────────────────────────────────────────────
+function initParticles() {
+  const container = document.getElementById('particles');
+  for (let i = 0; i < 40; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.left = Math.random() * 100 + 'vw';
+    p.style.setProperty('--dx', (Math.random() - 0.5) * 100 + 'px');
+    p.style.animationDuration = (8 + Math.random() * 14) + 's';
+    p.style.animationDelay = (-Math.random() * 20) + 's';
+    p.style.opacity = (0.1 + Math.random() * 0.4).toString();
+    container.appendChild(p);
+  }
+}
+
+// ── TYPING EFFECT ─────────────────────────────────────────────────────────
+const phrases = [
+  'Building real-time web apps...',
+  'Dockerising everything...',
+  'Writing clean C++ code...',
+  'Designing pixel-perfect UIs...',
+  'Solving algorithms...',
+];
+let pi = 0, pci = 0, deleting = false;
+const typingEl = document.getElementById('typing-text');
+
+function typePhrase() {
+  const phrase = phrases[pi];
+  if (!deleting) {
+    if (pci < phrase.length) { typingEl.textContent = phrase.slice(0, ++pci); setTimeout(typePhrase, 60); }
+    else { deleting = true; setTimeout(typePhrase, 1800); }
+  } else {
+    if (pci > 0) { typingEl.textContent = phrase.slice(0, --pci); setTimeout(typePhrase, 30); }
+    else { deleting = false; pi = (pi + 1) % phrases.length; setTimeout(typePhrase, 400); }
+  }
+}
+
+// ── SCROLL ANIMATIONS ─────────────────────────────────────────────────────
+const achievements = [
+  { icon:'🎯', title:'SECTION UNLOCKED', name:'About Me' },
+  { icon:'⚡', title:'SKILL TREE OPENED', name:'Technical Arsenal' },
+  { icon:'📜', title:'QUEST LOG ACCESSED', name:'Experience Timeline' },
+  { icon:'🏆', title:'ACHIEVEMENT UNLOCKED', name:'Projects Gallery' },
+  { icon:'📡', title:'TRANSMITTER ONLINE', name:'Contact Established' },
+];
+const achSections = ['about','skills','experience','projects','contact'];
+const unlocked = new Set();
+
+function showAchievement(idx) {
+  const a = achievements[idx];
+  const popup = document.getElementById('achievement-popup');
+  const div = document.createElement('div');
+  div.className = 'achievement';
+  div.innerHTML = `<div class="ach-icon">${a.icon}</div><div><div class="ach-title">${a.title}</div><div class="ach-name">${a.name}</div></div>`;
+  popup.appendChild(div);
+  setTimeout(() => div.remove(), 4100);
+}
+
+function onScroll() {
+  // Fade-in elements
+  document.querySelectorAll('.fade-in').forEach(el => {
+    if (el.getBoundingClientRect().top < window.innerHeight * 0.88) el.classList.add('visible');
+  });
+  // Skill bars
+  document.querySelectorAll('.skill-fill').forEach(bar => {
+    if (bar.getBoundingClientRect().top < window.innerHeight * 0.9 && !bar.style.width.includes('%')) {
+      bar.style.width = bar.dataset.w + '%';
+    }
+  });
+  // Nav active
+  let current = '';
+  document.querySelectorAll('section').forEach(s => {
+    if (window.scrollY >= s.offsetTop - 200) current = s.id;
+  });
+  document.querySelectorAll('.nav-links a').forEach(a => {
+    a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+  });
+  // Achievements
+  achSections.forEach((id, i) => {
+    if (!unlocked.has(id)) {
+      const el = document.getElementById(id);
+      if (el && el.getBoundingClientRect().top < window.innerHeight * 0.6) {
+        unlocked.add(id);
+        setTimeout(() => showAchievement(i), 300);
+      }
+    }
+  });
+}
+
+// ── PONG GAME ─────────────────────────────────────────────────────────────
+let pongRunning = false, animId;
+const PONG_W = 600, PONG_H = 360;
+
+function openPong() {
+  document.getElementById('pong-modal').classList.add('show');
+  if (!pongRunning) startPong();
+  showAchievement(4);
+}
+function closePong() {
+  document.getElementById('pong-modal').classList.remove('show');
+  pongRunning = false;
+  cancelAnimationFrame(animId);
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closePong(); });
+
+function startPong() {
+  const canvas = document.getElementById('pong-canvas');
+  const ctx = canvas.getContext('2d');
+  const PAD_H = 60, PAD_W = 10, BALL_R = 8;
+  let pY = PONG_H/2 - PAD_H/2, aiY = PONG_H/2 - PAD_H/2;
+  let bx = PONG_W/2, by = PONG_H/2, bdx = 4.5, bdy = 3.5;
+  let pScore = 0, aiScore = 0;
+  let keys = {};
+  document.addEventListener('keydown', e => keys[e.key] = true);
+  document.addEventListener('keyup', e => keys[e.key] = false);
+  pongRunning = true;
+
+  function reset() {
+    bx = PONG_W/2; by = PONG_H/2;
+    bdx = (Math.random() > .5 ? 1 : -1) * 4.5;
+    bdy = (Math.random() > .5 ? 1 : -1) * 3.5;
+  }
+
+  function draw() {
+    if (!pongRunning) return;
+    // Move player
+    if ((keys['w'] || keys['W'] || keys['ArrowUp']) && pY > 0) pY -= 6;
+    if ((keys['s'] || keys['S'] || keys['ArrowDown']) && pY < PONG_H - PAD_H) pY += 6;
+    // AI
+    const aiCenter = aiY + PAD_H/2;
+    if (aiCenter < by - 4) aiY = Math.min(aiY + 4, PONG_H - PAD_H);
+    else if (aiCenter > by + 4) aiY = Math.max(aiY - 4, 0);
+    // Ball
+    bx += bdx; by += bdy;
+    if (by - BALL_R < 0) { by = BALL_R; bdy *= -1; }
+    if (by + BALL_R > PONG_H) { by = PONG_H - BALL_R; bdy *= -1; }
+    // Paddle collisions
+    if (bx - BALL_R < PAD_W + 20 && by > pY && by < pY + PAD_H) { bdx = Math.abs(bdx); bdy += (by - (pY + PAD_H/2)) * 0.08; }
+    if (bx + BALL_R > PONG_W - PAD_W - 20 && by > aiY && by < aiY + PAD_H) { bdx = -Math.abs(bdx); bdy += (by - (aiY + PAD_H/2)) * 0.08; }
+    // Score
+    if (bx < 0) { aiScore++; document.getElementById('ai-score').textContent = aiScore; reset(); }
+    if (bx > PONG_W) { pScore++; document.getElementById('p-score').textContent = pScore; reset(); }
+    // Draw
+    ctx.fillStyle = '#000';
+    ctx.fillRect(0, 0, PONG_W, PONG_H);
+    ctx.strokeStyle = '#1e7a4f';
+    ctx.setLineDash([8, 8]);
+    ctx.beginPath(); ctx.moveTo(PONG_W/2, 0); ctx.lineTo(PONG_W/2, PONG_H); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#00ff88';
+    ctx.fillRect(20, pY, PAD_W, PAD_H);
+    ctx.fillStyle = '#44aaff';
+    ctx.fillRect(PONG_W - 20 - PAD_W, aiY, PAD_W, PAD_H);
+    ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.arc(bx, by, BALL_R, 0, Math.PI*2); ctx.fill();
+    // End check
+    if (pScore >= 7 || aiScore >= 7) {
+      ctx.fillStyle = 'rgba(0,0,0,.7)';
+      ctx.fillRect(0, 0, PONG_W, PONG_H);
+      ctx.fillStyle = pScore >= 7 ? '#00ff88' : '#ff4466';
+      ctx.font = 'bold 28px Orbitron, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(pScore >= 7 ? 'YOU WIN!' : 'GAME OVER', PONG_W/2, PONG_H/2 - 10);
+      ctx.fillStyle = '#5a9070';
+      ctx.font = '14px Fira Code, monospace';
+      ctx.fillText('Click to restart', PONG_W/2, PONG_H/2 + 30);
+      pongRunning = false;
+      canvas.onclick = () => { pScore=0; aiScore=0; document.getElementById('p-score').textContent=0; document.getElementById('ai-score').textContent=0; canvas.onclick=null; startPong(); };
+      return;
+    }
+    animId = requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────
+function initPage() {
+  initParticles();
+  typePhrase();
+  window.addEventListener('scroll', onScroll);
+  onScroll();
+}
+</script>
+</body>
+</html>
